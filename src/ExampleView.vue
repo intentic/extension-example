@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SkeletonSnapshot, vSkeletonSource } from "@intentic/extension-ui";
+import { Page, PageHeader, SkeletonSnapshot, vSkeletonSource } from "@intentic/extension-ui";
 import { onMounted, watch } from "vue";
 import { markSeen } from "./badge";
 import { NOTES_PATH } from "./notes";
@@ -13,8 +13,8 @@ import { useNotes } from "./useNotes";
 const { all, shown, limit, isLoading } = useNotes();
 
 // One list style for the notes and their placeholder, so the two can't drift apart and the page doesn't move when
-// the notes land.
-const LIST = { marginTop: `1rem`, display: `flex`, flexDirection: `column`, gap: `0.5rem`, listStyle: `none`, padding: 0 } as const;
+// the notes land. No margin of its own: PageHeader stands as far above the body as on every other view.
+const LIST = { margin: 0, display: `flex`, flexDirection: `column`, gap: `0.5rem`, listStyle: `none`, padding: 0 } as const;
 // The first visit's placeholder: three cards, a bar for the note and a shorter one for its time. Fixed widths, not
 // random ones, so it doesn't reshuffle on every render.
 const PLACEHOLDER_WIDTHS = [`70%`, `45%`, `60%`];
@@ -25,12 +25,15 @@ watch(all, (notes) => markSeen(notes.length));
 </script>
 
 <template>
-    <div class="ui-page">
-        <h1 :style="{ fontSize: `1.25rem`, fontWeight: 600, color: `var(--color-content)` }">Example</h1>
-        <p :style="{ color: `var(--color-muted)`, marginTop: `0.25rem` }">
-            Notes the agent left with <code class="ui-code">intentic-example add "…"</code>, read from
-            <code class="ui-code">{{ NOTES_PATH }}</code> and refreshed by the daemon's file watcher — no polling.
-        </p>
+    <Page>
+        <!-- The host's own head, as every view with a title wears it: the name on the left, controls in #actions on the
+             right, the description under them. Never a heading of your own: it would not match the views beside it. -->
+        <PageHeader title="Example">
+            <template #description>
+                Notes the agent left with <code class="ui-code">intentic-example add "…"</code>, read from
+                <code class="ui-code">{{ NOTES_PATH }}</code> and refreshed by the daemon's file watcher — no polling.
+            </template>
+        </PageHeader>
 
         <!-- `.skeleton` is shipped CSS like `.ui-card`, so it paints in a third-party bundle too. aria-busy, not
              aria-hidden: a screen reader should hear "loading", not silence that reads as an empty list. -->
@@ -49,7 +52,7 @@ watch(all, (notes) => markSeen(notes.length));
             v-else-if="shown.length === 0"
             v-skeleton-source="`example.notes`"
             class="ui-card ui-card-dashed"
-            :style="{ marginTop: `1rem`, color: `var(--color-muted)` }"
+            :style="{ color: `var(--color-muted)` }"
         >
             No notes yet. Ask the agent to <em>leave an example note</em>, or run <code class="ui-code">intentic-example add "hello"</code> in a terminal.
         </p>
@@ -63,5 +66,5 @@ watch(all, (notes) => markSeen(notes.length));
         <p v-if="all.length > limit" :style="{ color: `var(--color-muted)`, fontSize: `0.75rem`, marginTop: `0.75rem` }">
             Showing {{ limit }} of {{ all.length }} — raise <strong>Notes shown</strong> in Settings → Extensions.
         </p>
-    </div>
+    </Page>
 </template>
