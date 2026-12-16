@@ -3,9 +3,9 @@
     "name": "example",
     "version": "1.0.0",
     "icon": "sparkles",
-    "engines": { "intentic": "^2.0.0" },
+    "engines": { "intentic": "^2.7.0" },
     "entry": "dist/extension.js",
-    "permissions": { "sandbox": ["GET /workspace/file"] },
+    "permissions": { "sandbox": ["GET /workspace/file", "POST /workspace/upload"] },
     "contributes": {
         "views": [{ "id": "example", "label": "Example", "surface": "rail", "badge": true }],
         "files": [{ "path": ".intentic/example-notes.json", "invalidates": ["example-notes"] }],

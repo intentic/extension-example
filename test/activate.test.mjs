@@ -10,10 +10,10 @@ import { test } from "node:test";
  * and manifest drifting apart, which in the real app shows up as a view that silently never appears.
  *
  * Node's own test runner, and no test dependency at all — the bundle's only imports are the ones the host
- * provides (`vue`, `@tanstack/vue-query`, `@intentic/extension-ui`), and those resolve here from the package's own
- * dependencies. If this import ever fails for a missing package, the bundle is carrying an import the host does not
- * publish, which is a real bug: it would throw inside the browser's blob-URL import, where the failure is far less
- * obvious than here. */
+ * provides (`vue`, `@tanstack/vue-query`, `@intentic/extension-api`, `@intentic/extension-ui`), and those resolve
+ * here from the package's own dependencies. If this import ever fails for a missing package, the bundle is carrying
+ * an import the host does not publish, which is a real bug: it would throw inside the browser's blob-URL import,
+ * where the failure is far less obvious than here. */
 
 const manifest = JSON.parse(await readFile(new URL(`../intentic-extension.json`, import.meta.url), `utf8`));
 
@@ -57,6 +57,13 @@ const hostStub = () => {
                 registered.requested.push(path);
                 return { path, content: JSON.stringify({ notes: [{ at: `2026-01-01T00:00:00.000Z`, text: `hello` }] }) };
             },
+        },
+        // What the badge's acknowledgement (src/badge.ts) reads and writes; nothing is acknowledged yet. Its own
+        // tests, with a workspace that remembers, are badge.test.mjs.
+        workspace: {
+            readJson: async () => undefined,
+            write: async () => assert.fail(`nothing here has a view open, so nothing is acknowledged`),
+            onDidChangeFiles: () => disposable(),
         },
         navigate: () => {},
     };
@@ -107,6 +114,7 @@ test(`the badge stays quiet until there is something unread, and clears the time
 });
 
 test(`every route the extension can reach is one the manifest declared`, () => {
-    // Not a runtime assertion — a reminder that this list IS the approval surface the owner sees at install.
-    assert.deepEqual(declaredRoutes, [`GET /workspace/file`]);
+    // Not a runtime assertion — a reminder that this list IS the approval surface the owner sees at install. The
+    // notes file is read; the badge's acknowledgement, `.intentic/example-seen.json`, is read and written.
+    assert.deepEqual(declaredRoutes, [`GET /workspace/file`, `POST /workspace/upload`]);
 });

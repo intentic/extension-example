@@ -22,6 +22,10 @@ intentic-example add "the flaky test only fails with a cold cache"
 That loop is the smallest thing that touches both halves of an extension: the agent's side (a tool on PATH, a
 skill telling it when to reach for it) and the owner's side (a view, a badge, a setting).
 
+The badge counts the notes nobody has opened the view for since they landed. Opening the view is what clears it,
+and that acknowledgement is a file in the workspace (`.intentic/example-seen.json`), so a reload does not make old
+notes new again, two windows show the same count, and each sandbox keeps its own.
+
 ## What each file is for
 
 | Path | Contribution | Why it's interesting |
@@ -30,18 +34,19 @@ skill telling it when to reach for it) and the owner's side (a view, a badge, a 
 | `src/extension.ts` | `activate()` | Registers the view and the command, and starts the badge. Everything it registers is disposed through `context.subscriptions`. |
 | `src/ExampleView.vue` | `views` | The rail view. Read the comment at the top before styling anything of your own, or drawing a loading state: the list remembers its own shape (`v-skeleton-source`) and `<SkeletonSnapshot>` draws it back while the notes load. |
 | `src/useNotes.ts` | `files` | The query key whose first part is what `contributes.files` invalidates — the entire wiring for live updates. |
-| `src/badge.ts` | `views[].badge` | Module state on its own timer, and the two reasons it cannot be the view's query or the file push. |
+| `src/badge.ts` | `views[].badge` | Module state on its own poll, and the two reasons it cannot be the view's query or the file push. The count is held per sandbox (`sandboxPoll`) and the acknowledgement in a workspace file (`sandboxLedger`), which is why the manifest asks for `POST /workspace/upload`. |
 | `bin/intentic-example` | `bin` | Plain ESM, no build step: the daemon puts this directory on the agent's PATH and the file itself is the approved code. |
 | `plugin/` | `agent` | A Claude Code plugin directory, handed to the Agent SDK as-is. The skill is how the agent learns the CLI exists. |
 | `test/activate.test.mjs` | — | Runs the built bundle against a host stub that enforces the manifest. Catches code/manifest drift, which is the failure that actually happens. |
+| `test/badge.test.mjs` | — | The badge across what outlives a view: a reload, a second window, a sandbox switch, a view closed mid-write. Each window is a fresh copy of the bundle, with the real view mounted and unmounted. |
 
 ## Build, test, install
 
 ```sh
-npm install
-npm run typecheck        # vue-tsc over src/
-npm test                 # node --test against dist/ — build first
-npm run build            # → dist/extension.js, one file, 6 kB
+pnpm install             # pnpm-lock.yaml is the lock; package-lock.json predates the api's badge helpers
+pnpm run typecheck       # vue-tsc over src/
+pnpm test                # node --test against dist/ — build first
+pnpm run build           # → dist/extension.js, one file, about 4 kB
 
 git add -f dist/extension.js && git commit -m "release 1.0.0" && git push
 git rev-parse HEAD       # this sha is what you install
@@ -100,5 +105,6 @@ MIT.
 - [src/host.ts](src/host.ts) — the host handle, bound once.
 - [src/ExampleView.vue](src/ExampleView.vue) — a view, rendered with the extension UI kit.
 - [src/useNotes.ts](src/useNotes.ts) — reading and writing through the public API.
-- [src/badge.ts](src/badge.ts) — the attention badge pattern, at its smallest.
+- [src/badge.ts](src/badge.ts) — the attention badge pattern, at its smallest: a count per sandbox and an
+  acknowledgement that survives a reload.
 - [plugin/skills/example-notes/SKILL.md](plugin/skills/example-notes/SKILL.md) — the agent-facing half of an extension.

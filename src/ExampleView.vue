@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Page, PageHeader, SkeletonSnapshot, vSkeletonSource } from "@intentic/extension-ui";
-import { onMounted, watch } from "vue";
-import { markSeen } from "./badge";
+import { onMounted, onUnmounted } from "vue";
+import { viewing } from "./badge";
 import { NOTES_PATH } from "./notes";
 import { useNotes } from "./useNotes";
 
@@ -19,9 +19,13 @@ const LIST = { margin: 0, display: `flex`, flexDirection: `column`, gap: `0.5rem
 // random ones, so it doesn't reshuffle on every render.
 const PLACEHOLDER_WIDTHS = [`70%`, `45%`, `60%`];
 
-// Opening the view IS the acknowledgement the badge clears on.
-onMounted(() => markSeen(all.value.length));
-watch(all, (notes) => markSeen(notes.length));
+// Opening the view IS the acknowledgement the badge clears on. The badge module writes it, not this component: a
+// view can be closed at any moment, and work it started would go with it (badge.ts). Closing only says so.
+let closing: (() => void) | undefined;
+onMounted(() => {
+    closing = viewing();
+});
+onUnmounted(() => closing?.());
 </script>
 
 <template>
