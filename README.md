@@ -43,7 +43,7 @@ notes new again, two windows show the same count, and each sandbox keeps its own
 ## Build, test, install
 
 ```sh
-pnpm install             # pnpm-lock.yaml is the lock; package-lock.json predates the api's badge helpers
+pnpm install             # pnpm-lock.yaml is the only lock
 pnpm run typecheck       # vue-tsc over src/
 pnpm test                # node --test against dist/ — build first
 pnpm run build           # → dist/extension.js, one file, about 4 kB
