@@ -1,6 +1,8 @@
 {
     "publisher": "intentic",
     "name": "example",
+    "title": "Example",
+    "description": "One contribution of every kind, for extension authors",
     "version": "1.0.0",
     "icon": "sparkles",
     "engines": { "intentic": "^2.7.0" },
