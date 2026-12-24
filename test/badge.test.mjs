@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { afterEach, beforeEach, test } from "node:test";
-import { resetSandboxScope } from "@intentic/extension-api";
-import { VueQueryPlugin } from "@tanstack/vue-query";
-import { createRenderer } from "vue";
+import { resetSandboxScope, useLoaded } from "@intentic/extension-api";
+import { useQuery, VueQueryPlugin } from "@tanstack/vue-query";
+import { computed, createRenderer } from "vue";
 
 /* The badge across the things that outlive a view: a reload, a second window, a sandbox switch, and a view closed
  * while its acknowledgement is still being written. Against the BUILT bundle, like activate.test.mjs, and with the
@@ -66,6 +66,13 @@ const hostApi = (views) => ({
     sandbox: {
         reachable: () => true,
         key: (...parts) => [...parts, `sandbox-${active}`],
+        // The view's read, made as the host makes it: a vue-query read, and what the view has of it.
+        query: (spec) => {
+            const query = useQuery(spec);
+            const error = computed(() => query.error.value?.message);
+            const loaded = useLoaded(() => ({ data: query.data.value, error: error.value, fetching: query.isFetching.value, wanted: true }));
+            return { query, error, loaded };
+        },
         json: async (route) => {
             const path = new URL(route, `http://daemon`).searchParams.get(`path`);
             const content = await readFrom(path);

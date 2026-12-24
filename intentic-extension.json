@@ -5,7 +5,7 @@
     "description": "One contribution of every kind, for extension authors",
     "version": "1.0.0",
     "icon": "sparkles",
-    "engines": { "intentic": "^2.7.0" },
+    "engines": { "intentic": "^2.33.0" },
     "entry": "dist/extension.js",
     "permissions": { "sandbox": ["GET /workspace/file", "POST /workspace/upload"] },
     "contributes": {

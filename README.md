@@ -32,7 +32,7 @@ notes new again, two windows show the same count, and each sandbox keeps its own
 | --- | --- | --- |
 | `intentic-extension.json` | all of them | The approval surface. The install dialog renders exactly this, and the host refuses anything the file didn't declare. |
 | `src/extension.ts` | `activate()` | Registers the view and the command, and starts the badge. Everything it registers is disposed through `context.subscriptions`. |
-| `src/ExampleView.vue` | `views` | The rail view. Read the comment at the top before styling anything of your own, or drawing a loading state: the list remembers its own shape (`v-skeleton-source`) and `<SkeletonSnapshot>` draws it back while the notes load. |
+| `src/ExampleView.vue` | `views` | The rail view. Read the comment at the top before styling anything of your own, or drawing a loading state: `<Await>` remembers the list's own shape and draws it back while the notes load. |
 | `src/useNotes.ts` | `files` | The query key whose first part is what `contributes.files` invalidates — the entire wiring for live updates. |
 | `src/badge.ts` | `views[].badge` | Module state on its own poll, and the two reasons it cannot be the view's query or the file push. The count is held per sandbox (`sandboxPoll`) and the acknowledgement in a workspace file (`sandboxLedger`), which is why the manifest asks for `POST /workspace/upload`. |
 | `bin/intentic-example` | `bin` | Plain ESM, no build step: the daemon puts this directory on the agent's PATH and the file itself is the approved code. |
@@ -81,7 +81,7 @@ Style inline, or inject a sheet from `activate()`.
 `@intentic/extension-ui` is the component kit first-party views render with. The npm package carries its types and
 a bridge, not the components: the host publishes its own instances at runtime through the import map, so the kit is
 marked external in `vite.config.ts` like `vue`, and what renders is always the shell's own. This view takes one
-thing from it, the loading placeholder (`SkeletonSnapshot`, `vSkeletonSource`), and keeps the rest to plain markup,
+thing from it beyond the page's own frame, the wait (`Await`), and keeps the rest to plain markup,
 which shows how little a view needs; a view of your own may use as much of the kit as it likes.
 
 ## One thing that is missing, honestly
